@@ -43,7 +43,7 @@ def handle(method, path, query, body, raw=b''):
     if path == '/api/overview':
         return 200, E.overview()
     if path == '/api/purchases':
-        return 200, E.purchases(q=q.get('q', ''), group=q.get('group', ''), region=q.get('region', ''),
+        return 200, E.purchases(q=q.get('q', ''), open_only=q.get('open', ''), group=q.get('group', ''), region=q.get('region', ''),
                                 msp=q.get('msp', ''), core=q.get('core', ''), sort=q.get('sort', 'date'),
                                 limit=int(q.get('limit', 60)), offset=int(q.get('offset', 0)))
     if path.startswith('/api/purchase/'):

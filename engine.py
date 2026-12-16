@@ -269,7 +269,7 @@ class Engine:
             else ('торги прошли' if r['has_protocol'] == 1 else 'нет протокола'),
         }
 
-    def purchases(self, q='', group='', region='', msp='', core='', sort='date', limit=60, offset=0):
+    def purchases(self, q='', group='', region='', msp='', core='', sort='date', limit=60, offset=0, open_only=''):
         s = load_settings()
         df = self.p
         mask = pd.Series(True, index=df.index)
@@ -281,6 +281,8 @@ class Engine:
             mask &= df.msp_only == int(msp)
         if core == '1':
             mask &= df.okpd2_group.isin(s['groups'])
+        if open_only == '1':   # прием заявок еще идет: дата торгов сегодня или позже
+            mask &= df.bidding_date.astype(str) >= dt.date.today().isoformat()
         score = None
         if q:
             qq = self.expand(q)
@@ -296,6 +298,8 @@ class Engine:
             sub = sub.assign(_s=score[mask]).sort_values('_s', ascending=False)
         elif sort == 'nmck':
             sub = sub.sort_values('max_price', ascending=False)
+        elif open_only == '1':
+            sub = sub.sort_values('bidding_date')
         else:
             sub = sub.sort_values('publish_date', ascending=False)
         total = len(sub)
