@@ -198,6 +198,7 @@ async function purchases() {
       <h2 style="font-size:36px">Закупки</h2><p>Поиск понимает синонимы и разные названия: попробуйте «БП 24В» или «ИБП».</p></div>
     <div class="search" style="max-width:760px;margin:0 auto">${ICON.search}<input id="q" placeholder="Что ищем? Например, блок питания 24В" value="${esc(pState.q)}"><button class="cta" id="go">Найти</button></div>
     <div class="row wrap" style="justify-content:center;margin:18px 0 26px;gap:8px">
+      <button class="chip btn ${pState.open === '1' ? 'on' : ''}" data-k="open" data-v="${pState.open === '1' ? '' : '1'}" data-tip="Торги еще не прошли – можно подать заявку">Прием заявок</button>
       <button class="chip btn ${pState.core === '1' ? 'on' : ''}" data-k="core" data-v="${pState.core === '1' ? '' : '1'}" data-tip="Группы из параметров компании">Группы компании</button>
       <button class="chip btn ${pState.region === '77' ? 'on' : ''}" data-k="region" data-v="${pState.region === '77' ? '' : '77'}">Москва</button>
       <button class="chip btn ${pState.region === '50' ? 'on' : ''}" data-k="region" data-v="${pState.region === '50' ? '' : '50'}">Московская обл.</button>
@@ -207,7 +208,7 @@ async function purchases() {
     <div class="list" id="list"><div class="skeleton"></div></div>
     <div style="text-align:center;margin-top:22px"><button class="cta ghost" id="more" style="display:none">Показать еще</button></div>`;
   const load = async (append) => {
-    const qs = new URLSearchParams({ q: pState.q, core: pState.core, region: pState.region, msp: pState.msp, limit: 40, offset: pState.offset });
+    const qs = new URLSearchParams({ q: pState.q, open: pState.open || '', core: pState.core, region: pState.region, msp: pState.msp, limit: 40, offset: pState.offset });
     const d = await api('/api/purchases?' + qs);
     $('#count').textContent = `Найдено ${nf(d.total)} ${plural(d.total, 'закупка', 'закупки', 'закупок')}`;
     const html = d.rows.map(itemHTML).join('') || '<div class="card soft" style="text-align:center">Ничего не нашлось. Попробуйте другие слова или снимите фильтры.</div>';
@@ -228,9 +229,9 @@ function itemHTML(r) {
     `<span class="chip">${nf(r.n_apps)} ${plural(r.n_apps, 'участник', 'участника', 'участников')}</span>`;
   return `<div class="item" data-reg="${r.reg}">
     <div><div class="t">${esc(r.object)}</div><div class="c">${esc(r.customer)}</div>
-      <div class="chips"><span class="chip">${esc(r.group_name)}</span>${r.msp ? '<span class="chip">МСП</span>' : ''}${comp}
+      <div class="chips">${r.status === 'торги впереди' ? '<span class="chip"><span class="pt iri"></span>прием заявок</span>' : ''}<span class="chip">${esc(r.group_name)}</span>${r.msp ? '<span class="chip">МСП</span>' : ''}${comp}
       ${r.discount != null && !r.unit_price ? `<span class="chip">снижение ${pct(r.discount)}</span>` : ''}${r.unit_price ? '<span class="chip">цена за единицу</span>' : ''}</div></div>
-    <div class="r"><b>${money(r.nmck)}</b><span class="muted" style="font-size:12px">${esc(r.date)}, ${esc(r.region)}</span></div></div>`;
+    <div class="r"><b>${money(r.nmck)}</b><span class="muted" style="font-size:12px">${r.status === 'торги впереди' ? 'торги ' + esc(r.bidding) : esc(r.date)}, ${esc(r.region)}</span></div></div>`;
 }
 
 /* ---------------- карточка закупки ---------------- */
