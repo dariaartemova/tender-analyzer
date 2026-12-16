@@ -87,8 +87,13 @@ window.addEventListener('hashchange', router);
 /* ---------------- обзор ---------------- */
 async function overview() {
   const o = await api('/api/overview');
-  const ex = (await api('/api/purchases?core=1&limit=40')).rows.find(r => r.has_protocol && !r.unit_price && r.nmck > 3e5) ;
-  const exA = ex ? (await api('/api/purchase/' + ex.reg)).analysis : null;
+  // пример на главной: закупка прожекторов из ВКР, если ее нет – первая подходящая прошедшая закупка
+  let ex = null, exA = null;
+  try { const d = await api('/api/purchase/0373200230726000051'); if (d.analysis) { ex = d; exA = d.analysis; } } catch (e) { }
+  if (!exA) {
+    ex = (await api('/api/purchases?core=1&limit=400')).rows.find(r => r.has_protocol && !r.unit_price && r.nmck > 3e5);
+    exA = ex ? (await api('/api/purchase/' + ex.reg)).analysis : null;
+  }
   const apps = o.by_apps.filter(d => d.k >= 1).map(d => ({ label: d.k >= 8 ? '8+' : String(d.k), value: d.d * 100 }));
   const amax = Math.max(...apps.map(d => d.value)); apps.forEach(d => d.hi = d.value === amax);
   const groups = o.by_group.slice(0, 12);
